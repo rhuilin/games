@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自己做的小遊戲</title>
+<style>
+  :root { --bg:#f6f3ec; --card:#fff; --fg:#2b2a33; --muted:#77736a; --line:#e3ddd0; --accent:#3d5a80; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1d1d22; --card:#26262c; --fg:#ecebe6; --muted:#a29e94; --line:#3a3a42; --accent:#8fb3e0; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif; }
+  main { max-width:720px; margin:0 auto; padding:40px 20px 60px; }
+  h1 { font-size:26px; margin:0 0 6px; }
+  p.sub { color:var(--muted); margin:0 0 28px; }
+  ul { list-style:none; padding:0; margin:0; display:grid; gap:12px; }
+  a.card { display:block; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; color:inherit; text-decoration:none; transition:transform .1s, border-color .1s; }
+  a.card:hover { transform:translateY(-1px); border-color:var(--accent); }
+  .name { font-size:18px; font-weight:700; }
+  .desc { color:var(--muted); font-size:14px; margin-top:4px; }
+  footer { color:var(--muted); font-size:13px; margin-top:28px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>自己做的小遊戲</h1>
+  <p class="sub">點了就能玩，電腦或平板的瀏覽器都可以。</p>
+  <ul>
+    <li><a class="card" href="little-mage-swordsman/"><div class="name">小小魔劍士</div><div class="desc">掛機 roguelike，組好技能讓角色自己闖關</div></a></li>
+    <li><a class="card" href="office-monster-hunt/"><div class="name">上班偷打怪</div><div class="desc">招募英雄守城，一波一波打怪</div></a></li>
+    <li><a class="card" href="dawn-tactics/"><div class="name">曙光戰棋</div><div class="desc">戰棋 roguelike，陣亡的夥伴不會回來（原型）</div></a></li>
+    <li><a class="card" href="taiwan-monopoly/"><div class="name">台灣大富翁</div><div class="desc">在台灣地圖上買地蓋房</div></a></li>
+    <li><a class="card" href="nonogram/"><div class="name">數織</div><div class="desc">照數字提示塗格子，拼出圖案</div></a></li>
+    <li><a class="card" href="yarn-weave/"><div class="name">毛線織圖</div><div class="desc">用毛線織出一幅圖</div></a></li>
+  </ul>
+  <footer>進度存在你自己的瀏覽器裡，換裝置不會跟著走。</footer>
+</main>
+</body>
+</html>
