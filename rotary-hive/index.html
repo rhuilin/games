@@ -32,6 +32,9 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:2px}
 .ov.on{display:flex}
 #title{background:rgba(0,0,0,.35)}
 #pause{background:#000}
+.tabs{display:flex;gap:8px;margin:0 0 10px}.tab{flex:1;min-height:44px;border-radius:12px;border:1px solid #6a523b;background:#4a3828;font-weight:700}.tab.on{background:var(--honey);color:var(--deep);border-color:var(--honey)}
+#topList{list-style:none;margin:0 0 6px;padding:0;counter-reset:r}#topList li{display:flex;align-items:center;gap:12px;padding:9px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;counter-increment:r}
+#topList li::before{content:counter(r);width:1.6em;text-align:center;font-weight:900;color:var(--honey)}#topList b{flex:1;font-size:18px}#topList span{color:var(--muted);font-size:14px}#topList li.empty::before{content:''}
 .card{position:relative}
 #bTheme{position:absolute;top:12px;right:12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:26px 24px;width:min(440px,100%);max-height:100%;overflow:auto;box-shadow:0 24px 70px rgba(0,0,0,.55)}
@@ -83,6 +86,7 @@ button{touch-action:manipulation}
   <button class="big sec" id="bTime">計時模式</button>
   <button class="big sec" id="bCh">挑戰模式</button>
   <button class="big sec" id="bLv">關卡模式</button>
+  <button class="big sec" id="bTop">積分榜</button>
   <button class="big sec" id="bHelp">玩法</button>
 </div></div>
 
@@ -116,15 +120,22 @@ button{touch-action:manipulation}
   <h3>冰</h3>
   <p>在結冰的格子或它旁邊消除，冰就會裂一層，厚冰要兩次。</p>
   <h3>模式</h3>
-  <p><b>計時模式</b>：3 分鐘內拿最高分，轉珠不限步數。做出倍分珠加 3 秒、炸彈珠加 5 秒、星珠加 8 秒、蜂巢珠加 10 秒，開花加 10 秒、蜂巢爆發加 15 秒、全盤清空加 30 秒，連鎖 3 段以上再加 1 秒。按左上角的暫停鍵、打開玩法或離開畫面時會暫停，剩 20 秒時計時變紅。</p>
+  <p><b>計時模式</b>：3 分鐘內拿最高分，轉珠不限步數。做出倍分珠加 5 秒、炸彈珠加 8 秒、星珠加 12 秒、蜂巢珠加 15 秒，開花加 15 秒、蜂巢爆發加 23 秒、全盤清空加 45 秒，連鎖 3 段以上再加 2 秒，分數每滿一萬分再加 10 秒。按左上角的暫停鍵、打開玩法或離開畫面時會暫停，剩 20 秒時計時變紅。</p>
   <p><b>挑戰模式</b>：30 步內拿最高分。</p>
   <p><b>關卡模式</b>：在步數內完成上方的目標，過關會開下一關，剩越多步星星越多。</p>
-  <p>計時模式和挑戰模式會記住最高分；中途回主選單，可以按「繼續」接著玩。</p>
+  <p>計時模式和挑戰模式的前 10 名分數記在主選單的「積分榜」，只存在這台裝置；中途回主選單，可以按「繼續」接著玩。</p>
   <h3>樣式</h3>
   <p>主選單右上角的六角形按鈕可以切換珠子樣式：蜂蜜、寶石、太空，會記住你的選擇。</p>
   <h3>其他</h3>
   <p>盤面上沒有能消的轉法時會自動洗牌。停著一陣子會亮出一個能消的位置。進度存在這台裝置的瀏覽器裡。</p>
   <button class="big" id="helpBack">知道了</button>
+</div></div>
+
+<div class="ov" id="top"><div class="card">
+  <h2>積分榜</h2>
+  <div class="tabs"><button class="tab on" data-m="time">計時模式</button><button class="tab" data-m="ch">挑戰模式</button></div>
+  <ol id="topList"></ol>
+  <button class="big sec" id="topBack">返回</button>
 </div></div>
 
 <div class="ov" id="pause"><div class="card">
@@ -300,8 +311,10 @@ const SPD=RM?.45:1;
 
 // ===== 存檔 =====
 const KEY='hexspin-v1';
-let SV={lv:{},chBest:0,tBest:0,pref:1,cur:null,theme:'honey'};
+let SV={lv:{},chBest:0,tBest:0,pref:1,cur:null,theme:'honey',top:{time:[],ch:[]}};
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)SV={...SV,...s};}catch(e){}
+function addTop(mode,score){if(!SV.top||!SV.top.time)SV.top={time:[],ch:[]};const L=SV.top[mode],d=new Date(),e={s:score,d:`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`,t:Date.now()};
+  L.push(e);L.sort((a,b)=>b.s-a.s||a.t-b.t);L.splice(10);const r=L.indexOf(e);return r<0?null:r+1;}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(SV));}catch(e){}}
 
 // ===== 畫布 =====
@@ -441,7 +454,8 @@ function draw(now,showHint){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.w
   ctx.globalAlpha=1;}
 
 // ===== 限時模式 =====
-const TB={4:3,1:5,2:8,3:10};// 做出倍分珠、炸彈珠、星珠、蜂巢珠加的秒數
+const TB={4:5,1:8,2:12,3:15};// 做出倍分珠、炸彈珠、星珠、蜂巢珠加的秒數
+const TX={bloom:15,hiveTri:23,wipe:45,chain:2,per10k:10};// 開花、蜂巢爆發、全盤清空、連鎖 3 段以上、每一萬分
 let lastT=0,shownSec=-1;
 const fmt=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 function paused(){return document.hidden||OVS.some(o=>$(o).classList.contains('on'));}
@@ -493,7 +507,9 @@ async function cascade(g,rot){let chain=1;
     for(const c of res.creates){const p=g.board[c.i];p.flash=1;}
     let mx=0,my=0;for(const{p}of res.removed){mx+=p.x;my+=p.y;}const n=res.removed.length||1;
     pops.push({txt:'+'+res.pts,x:mx/n,y:my/n,t0:now,ms:900,sz:.62});
-    if(g.mode==='time'&&!g.demo){let sec=0;for(const c of res.creates)sec+=TB[c.kind]||0;sec+=res.blooms.length*10+(res.hiveTri||0)*15+(res.wipe?30:0)+(chain>=3?1:0);addTime(g,sec,mx/n,my/n);}
+    if(g.mode==='time'&&!g.demo){let sec=0;for(const c of res.creates)sec+=TB[c.kind]||0;sec+=res.blooms.length*TX.bloom+(res.hiveTri||0)*TX.hiveTri+(res.wipe?TX.wipe:0)+(chain>=3?TX.chain:0);
+      if(g.tNext==null)g.tNext=(Math.floor((g.score-res.pts)/10000)+1)*10000;while(g.score>=g.tNext){sec+=TX.per10k;g.tNext+=10000;}
+      addTime(g,sec,mx/n,my/n);}
     if(chain>1)pops.push({txt:'連鎖 ×'+chain,x:BW/2,y:BH/2,t0:now,ms:1000,sz:1.05,c:'#ffd166'});
     if(res.dbl)pops.push({txt:'×'+2**res.dbl,x:mx/n,y:my/n+.7,t0:now,ms:1000,sz:.9,c:'#ffd166'});
     if(!g.demo){if(res.wipe)toast('全盤清空！');else if(res.hiveTri)toast('蜂巢爆發！');else if(res.blooms.length)toast('開花！');else if(res.creates.some(c=>c.kind===3))toast('蜂巢珠！');else if(res.creates.length){const k=Math.max(...res.creates.map(c=>c.kind===4?0:c.kind));toast(k===2?'星珠！':k===1?'炸彈珠！':'倍分珠！');}}
@@ -521,8 +537,8 @@ function end(g,win){g.over=true;SV.cur=null;let title,note='',main=null,stars=''
       SV.lv[g.lv]={stars:Math.max(L.stars,s),best:Math.max(L.best,g.score)};note=`還剩 ${g.left} 步`;
       if(g.lv+1<LV.length)main=['下一關',()=>startLv(g.lv+1)];}
     else{title='步數用完了';note='目標還差一點';}}
-  else if(g.mode==='time'){title='時間到';const nb=g.score>SV.tBest;note=nb?'新的最高分！':`最高分 ${SV.tBest.toLocaleString()}`;SV.tBest=Math.max(SV.tBest,g.score);}
-  else if(g.mode==='ch'){title='挑戰結束';const nb=g.score>SV.chBest;note=nb?'新的最高分！':`最高分 ${SV.chBest.toLocaleString()}`;SV.chBest=Math.max(SV.chBest,g.score);}
+  else{const tm=g.mode==='time';title=tm?'時間到':'挑戰結束';const rk=addTop(g.mode,g.score);const best=SV.top[g.mode][0].s;
+    note=rk===1?'新的最高分！':rk?`積分榜第 ${rk} 名`:`最高分 ${best.toLocaleString()}`;if(tm)SV.tBest=Math.max(SV.tBest,g.score);else SV.chBest=Math.max(SV.chBest,g.score);}
   persist();
   setTimeout(()=>{if(g!==game)return;$('rtitle').textContent=title;$('rstars').textContent=stars;$('rstars').hidden=!stars;
     $('rsc').textContent=g.score.toLocaleString();$('rnote').textContent=note;
@@ -547,7 +563,7 @@ function bar(){const g=game;if(!g||g.demo)return;
 
 // ===== 畫面切換 =====
 let toastT=0;function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1100);}
-const OVS=['title','levels','help','result','pause'];let helpFrom='title';
+const OVS=['title','levels','help','result','pause','top'];let helpFrom='title';
 function show(id){for(const o of OVS)$(o).classList.toggle('on',o===id);}
 function begin(g){game=g;place(g);hover=down=hint=null;dying=[];fx=[];pops=[];lastAct=performance.now();
   $('bar').classList.remove('hide');show(null);bar();if(!g.demo){SV.cur=HX.save(g);persist();}dirty=true;kick();}
@@ -567,6 +583,14 @@ $('bLv').onclick=levels;$('lvBack').onclick=()=>show('title');
 $('bCh').onclick=startCh;$('bTime').onclick=startTime;
 $('bCont').onclick=()=>{const c=SV.cur;if(!c)return;try{if(c.board.length!==N)throw 0;begin(HX.load(c));}catch(e){SV.cur=null;persist();refreshTitle();}};
 $('bHelp').onclick=()=>{helpFrom='title';show('help');};
+let topMode='time';
+function drawTop(){if(!SV.top||!SV.top.time)SV.top={time:[],ch:[]};
+  for(const k of['time','ch'])if(!SV.top[k].length&&(k==='time'?SV.tBest:SV.chBest))SV.top[k].push({s:k==='time'?SV.tBest:SV.chBest,d:'',t:0});
+  const L=SV.top[topMode];document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.m===topMode));
+  $('topList').innerHTML=L.length?L.map(e=>`<li><b>${(+e.s).toLocaleString()}</b><span>${String(e.d||'').replace(/[^0-9/]/g,'')}</span></li>`).join(''):'<li class="empty"><span>—</span></li>';}
+$('bTop').onclick=()=>{drawTop();show('top');};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{topMode=b.dataset.m;drawTop();});
+$('topBack').onclick=()=>show('title');
 $('hbtn').onclick=()=>{helpFrom=null;show('help');};
 $('helpBack').onclick=()=>show(helpFrom);
 $('back').onclick=()=>{if(!game||game.demo||game.over)return;down=hover=null;show('pause');};
