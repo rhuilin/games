@@ -4762,7 +4762,7 @@ void main() {
   var b = document.getElementById('ghm-b');
   ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'wheel'].forEach(function (t) { b.addEventListener(t, function (e) { e.stopPropagation(); }); });
   function onHome() { try { return (function(e){return e&&!e.hidden})(document.getElementById('intro')); } catch (e) { return true; } }
-  function sync() { var v = onHome(); b.style.display = v ? '' : 'none'; }
+  function sync() { var v = onHome(); b.style.display = v ? '' : 'none'; var t = document.getElementById('intro'); if (t) t.style.paddingTop = v ? (b.offsetHeight + 24) + 'px' : ''; }
   sync(); setInterval(sync, 400);
 })();
 </script>
