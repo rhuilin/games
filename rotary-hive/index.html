@@ -291,7 +291,8 @@ const LV=[
  {moves:36,nc:6,goals:{ice:1},ice:mk((c,r)=>dc(c,r)<2.6?2:(c+r)%2?1:0)},
  {moves:36,nc:6,goals:{ice:1,score:9000},ice:mk((c,r)=>(c+r)%3===0?1:0)},
 ];
-const PC=['#e5484d','#f5922b','#f2cc3b','#3cb36b','#3e8ef2','#a463e8'];
+const HIVE='#9a5a14';
+const PC=['#e5484d','#f5922b','#f7e48a','#3cb36b','#3e8ef2','#a463e8'];
 const CN=['紅','橙','黃','綠','藍','紫'];
 const $=id=>document.getElementById(id);
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -341,8 +342,8 @@ const BASES={
   g.fillStyle='rgba(255,255,255,.9)';const sx=x-R*.22,sy=y-R*.24,sr=R*.14;g.beginPath();g.moveTo(sx,sy-sr);g.lineTo(sx+sr*.25,sy-sr*.25);g.lineTo(sx+sr,sy);g.lineTo(sx+sr*.25,sy+sr*.25);g.lineTo(sx,sy+sr);g.lineTo(sx-sr*.25,sy+sr*.25);g.lineTo(sx-sr,sy);g.lineTo(sx-sr*.25,sy-sr*.25);g.closePath();g.fill();},
  space(g,x,y,R,base,col,gl){const r=R*.8;
   if(col===2){// 星星
-    const gw=g.createRadialGradient(x,y,0,x,y,R);gw.addColorStop(0,'rgba(255,240,170,.9)');gw.addColorStop(.45,'rgba(242,204,59,.45)');gw.addColorStop(1,'rgba(242,204,59,0)');g.fillStyle=gw;g.beginPath();g.arc(x,y,R,0,7);g.fill();
-    g.fillStyle='#fff3b8';g.beginPath();for(let n=0;n<10;n++){const a=n*Math.PI/5-Math.PI/2,rr=n%2?R*.3:R*.78;g.lineTo(x+rr*Math.cos(a),y+rr*Math.sin(a));}g.closePath();g.fill();
+    const gw=g.createRadialGradient(x,y,0,x,y,R);gw.addColorStop(0,'rgba(255,240,170,.9)');gw.addColorStop(.45,'rgba(247,228,138,.4)');gw.addColorStop(1,'rgba(247,228,138,0)');g.fillStyle=gw;g.beginPath();g.arc(x,y,R,0,7);g.fill();
+    g.fillStyle='#fffbe0';g.beginPath();for(let n=0;n<10;n++){const a=n*Math.PI/5-Math.PI/2,rr=n%2?R*.3:R*.78;g.lineTo(x+rr*Math.cos(a),y+rr*Math.sin(a));}g.closePath();g.fill();
     g.fillStyle=base;g.beginPath();g.arc(x,y,R*.28,0,7);g.fill();return;}
   g.save();g.shadowColor=base;g.shadowBlur=R*.35;g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=base;g.fill();g.restore();
   g.save();g.beginPath();g.arc(x,y,r,0,7);g.clip();
@@ -359,14 +360,14 @@ const BASES={
  }};
 function sprite(color,kind){const k=color+'_'+kind;if(sprites[k])return sprites[k];
   const R=.9*sc*dpr,sz=Math.ceil(R*2+4),c=document.createElement('canvas');c.width=c.height=sz;const x=sz/2,y=sz/2,g=c.getContext('2d');
-  const base=kind===3?'#f4b942':PC[color];
+  const base=kind===3?HIVE:PC[color];
   (BASES[SV.theme]||BASES.honey)(g,x,y,R,base,kind===3?6:color,kind===0);
   if(kind===0);
   else if(kind===1){hexPath(g,x,y,R*.5);g.fillStyle='rgba(30,18,8,.55)';g.fill();g.lineWidth=R*.12;g.strokeStyle='#fff6e2';g.stroke();
     g.fillStyle='#fff6e2';glyph(g,color,x,y,R*.17);}
   else if(kind===4){g.beginPath();g.arc(x,y,R*.46,0,7);g.fillStyle='rgba(30,18,8,.6)';g.fill();g.lineWidth=R*.08;g.strokeStyle='#fff6e2';g.stroke();
     g.fillStyle='#fff6e2';g.font=`900 ${Math.round(R*.5)}px "Noto Sans TC",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText('×2',x,y+R*.03);}
-  else if(kind===3){const r=R*.25;g.fillStyle='#7a4a12';g.strokeStyle='#ffe7a8';g.lineWidth=Math.max(1,R*.04);
+  else if(kind===3){const r=R*.25;g.fillStyle='#3a1f06';g.strokeStyle='#ffc46b';g.lineWidth=Math.max(1,R*.04);
     for(const[dx,dy]of[[0,0],...[0,1,2,3,4,5].map(n=>[Math.cos(n*Math.PI/3+Math.PI/6)*r*1.78,Math.sin(n*Math.PI/3+Math.PI/6)*r*1.78])]){hexPath(g,x+dx,y+dy,r*.92);g.fill();g.stroke();}}
   else{g.fillStyle='#fffbef';g.beginPath();for(let n=0;n<12;n++){const a=n*Math.PI/6-Math.PI/2,rr=n%2?R*.24:R*.6;g.lineTo(x+rr*Math.cos(a),y+rr*Math.sin(a));}g.closePath();g.fill();
     g.lineWidth=R*.05;g.strokeStyle=mix(base,.5,'b');g.stroke();}
@@ -488,7 +489,7 @@ async function cascade(g,rot){let chain=1;
       else fx.push({type:'ray',x,y,to:tr.targets,t0:performance.now(),ms:500});}
     const now=performance.now();
     for(const {p} of res.removed){dying.push(p);
-      for(let n=0;n<4;n++){const a=Math.random()*7,v=1.5+Math.random()*2.5;fx.push({type:'p',x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,c:p.color>=0?PC[p.color]:'#f4b942',t0:now,ms:520+Math.random()*200});}}
+      for(let n=0;n<4;n++){const a=Math.random()*7,v=1.5+Math.random()*2.5;fx.push({type:'p',x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,c:p.color>=0?PC[p.color]:HIVE,t0:now,ms:520+Math.random()*200});}}
     for(const c of res.creates){const p=g.board[c.i];p.flash=1;}
     let mx=0,my=0;for(const{p}of res.removed){mx+=p.x;my+=p.y;}const n=res.removed.length||1;
     pops.push({txt:'+'+res.pts,x:mx/n,y:my/n,t0:now,ms:900,sz:.62});
