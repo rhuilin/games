@@ -1871,7 +1871,7 @@ if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data ? hot.data : {}
     d.addEventListener(t, function (e) { e.stopPropagation(); });
   });
   function onHome() { try { return true; } catch (e) { return true; } }
-  function sync() { var v = onHome(); b.style.display = v ? '' : 'none'; if (!v) d.hidden = true; }
+  function sync() { var v = onHome(); b.style.display = v ? '' : 'none'; var h = document.getElementById('hud'); if (h) h.style.paddingLeft = v ? (b.offsetWidth + 12) + 'px' : ''; if (!v) d.hidden = true; }
   sync(); setInterval(sync, 400);
   b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); d.hidden = false; document.getElementById('ghm-n').focus(); });
   d.addEventListener('click', function (e) { e.stopPropagation(); if (e.target === d || e.target.id === 'ghm-n') d.hidden = true; });
