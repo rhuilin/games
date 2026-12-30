@@ -112,7 +112,7 @@ button{touch-action:manipulation}
   <p>點蜂巢珠本身，周圍六顆會繞著它轉一格，方向跟上面一樣。不管有沒有消都會停在新位置，算一步，可以慢慢把顏色轉到想要的位置。蜂巢珠不會被炸掉。</p>
   <p>再用同色六顆把蜂巢珠圍起來，它會<b>開花</b>：盤面上那個顏色全部消掉，蜂巢珠也跟著消失。</p>
   <p>三顆蜂巢珠貼成小三角形會<b>爆發</b>：三顆一起消掉，周圍兩圈全部清空，加 1000 分。</p>
-  <p>六顆蜂巢珠圍成一圈，這六顆會消掉，中間變成<b>黑星</b>，加 1000 分。點黑星會<b>全盤清空</b>：整個盤面消掉重新補珠，加 5000 分，算一步。</p>
+  <p>六顆蜂巢珠圍成一圈，這六顆會消掉，中間變成<b>黑星</b>，加 1000 分。點黑星周圍，隔一顆的三顆會一起轉（Y 字形或倒 Y 字形，看你點在黑星的哪一邊），轉法跟三顆轉珠一樣，轉到能消就停。黑星不會被炸掉。</p>
   <h3>分數</h3>
   <p>一團消 n 顆得 10×n×(n−2) 分：3 顆 30、4 顆 80、5 顆 150、6 顆 240。圍一圈六顆加 300，開花加 500，被炸彈或星珠波及的每顆加 15。</p>
   <h3>連鎖</h3>
@@ -120,7 +120,7 @@ button{touch-action:manipulation}
   <h3>冰</h3>
   <p>在結冰的格子或它旁邊消除，冰就會裂一層，厚冰要兩次。</p>
   <h3>模式</h3>
-  <p><b>計時模式</b>：3 分鐘內拿最高分，轉珠不限步數。做出倍分珠加 3 秒、炸彈珠加 5 秒、星珠加 8 秒、蜂巢珠加 10 秒，開花加 10 秒、蜂巢爆發加 15 秒、用黑星全盤清空加 30 秒，連鎖 3 段以上再加 1 秒，分數每滿一萬分再加 10 秒。按左上角的暫停鍵、打開玩法或離開畫面時會暫停，剩 20 秒時計時變紅。</p>
+  <p><b>計時模式</b>：3 分鐘內拿最高分，轉珠不限步數。做出倍分珠加 3 秒、炸彈珠加 5 秒、星珠加 8 秒、蜂巢珠加 10 秒，開花加 10 秒、蜂巢爆發加 15 秒，連鎖 3 段以上再加 1 秒，分數每滿一萬分再加 10 秒。按左上角的暫停鍵、打開玩法或離開畫面時會暫停，剩 20 秒時計時變紅。</p>
   <p><b>挑戰模式</b>：30 步內拿最高分。</p>
   <p><b>關卡模式</b>：在步數內完成上方的目標，過關會開下一關，剩越多步星星越多。</p>
   <p>計時模式和挑戰模式的前 10 名分數記在主選單的「積分榜」，只存在這台裝置；中途回主選單，可以按「繼續」接著玩。</p>
@@ -179,6 +179,8 @@ const RING=[],PV=[];
 for(let i=0;i<N;i++){if(NB[i].length<6){RING[i]=null;PV[i]=null;continue;}
   RING[i]=NB[i].slice().sort((a,b)=>Math.atan2(CY[a]-CY[i],CX[a]-CX[i])-Math.atan2(CY[b]-CY[i],CX[b]-CX[i]));
   PV[i]={pivot:true,i,cells:RING[i],vx:CX[i],vy:CY[i]};}
+// 黑星：轉周圍隔一顆的三顆（Y 字形和倒 Y 字形）
+const YS=RING.map((Rg,i)=>Rg?[0,1].map(o=>({y:true,i,cells:[Rg[o],Rg[o+2],Rg[o+4]],vx:CX[i],vy:CY[i]})):null);
 function R(g){let s=g.rs|0;s=s+0x6D2B79F5|0;g.rs=s;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
 const piece=(g,color,kind)=>({id:g.nid++,color,kind:kind||0});
 const rcol=g=>Math.floor(R(g)*g.nc);
@@ -201,12 +203,14 @@ function groups(b){const ok=[];TRI.forEach((t,k)=>{if(triOK(b,t))ok.push(k);});i
 function rings(b){const out=[];for(let i=0;i<N;i++)if(ringAt(b,i))out.push(i);return out}
 function rotate(b,t,k){const Rg=t.cells,n=Rg.length,ps=Rg.map(j=>b[j]);for(let m=0;m<n;m++)b[Rg[(m+k)%n]]=ps[m];}
 const steps=t=>t.cells.length;
-function would(g,t,k){const b=g.board;if(t.pivot&&!(b[t.i]&&b[t.i].kind===3))return false;rotate(b,t,k);const ok=hot(b,t.cells);rotate(b,t,steps(t)-k);return ok}
+function would(g,t,k){const b=g.board;if(t.pivot&&!(b[t.i]&&b[t.i].kind===3))return false;if(t.y&&!(b[t.i]&&b[t.i].kind===5))return false;rotate(b,t,k);const ok=hot(b,t.cells);rotate(b,t,steps(t)-k);return ok}
 function moves(g){const out=[];for(const t of TRI)for(const k of[1,2])if(would(g,t,k))out.push({t,k});
   for(let i=0;i<N;i++)if(PV[i]&&g.board[i]&&g.board[i].kind===3)for(const k of[1,5])if(would(g,PV[i],k)){out.push({t:PV[i],k});}
+  for(let i=0;i<N;i++)if(YS[i]&&g.board[i]&&g.board[i].kind===5)for(const t of YS[i])for(const k of[1,2])if(would(g,t,k))out.push({t,k});
   return out}
 function findMove(g){for(const t of TRI)for(const k of[1,2])if(would(g,t,k))return{t,k};
-  for(let i=0;i<N;i++)if(PV[i]&&g.board[i]&&g.board[i].kind===3)for(const k of[1,5])if(would(g,PV[i],k))return{t:PV[i],k};return null}
+  for(let i=0;i<N;i++)if(PV[i]&&g.board[i]&&g.board[i].kind===3)for(const k of[1,5])if(would(g,PV[i],k))return{t:PV[i],k};
+  for(let i=0;i<N;i++)if(YS[i]&&g.board[i]&&g.board[i].kind===5)for(const t of YS[i])for(const k of[1,2])if(would(g,t,k))return{t,k};return null}
 function shuf(g,a){for(let i=a.length-1;i>0;i--){const j=Math.floor(R(g)*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a}
 function stable(b){return!groups(b).length&&!rings(b).length&&!TRI.some(t=>hTriOK(b,t))&&!b.some((p,i)=>hRingAt(b,i))}
 function fill(g){const b=g.board;
@@ -270,17 +274,14 @@ function newGame(o){const g={v:2,mode:o.mode,lv:o.lv??null,date:o.date??null,nc:
   fill(g);return g}
 function save(g){const o={...g};delete o.busy;delete o.demo;delete o.over;o.board=g.board.map(p=>[p.color,p.kind]);return o}
 function load(o){const g={...o,ice:[...o.ice],col:[...o.col],busy:false,over:false,demo:false};g.board=o.board.map(([c,k])=>piece(g,c,k));return g}
-function blast(g,i){const b=g.board;if(!b[i]||b[i].kind!==5)return null;const removed=[];
-  for(let j=0;j<N;j++)if(b[j]){if(b[j].color>=0)g.col[b[j].color]++;removed.push({i:j,p:b[j]});b[j]=null;}
-  for(let j=0;j<N;j++)if(g.ice[j]>0)g.ice[j]--;g.score+=5000;g.cleared+=removed.length;return{removed,pts:5000}}
-return{blast,COLS,ROWS,N,S3,CX,CY,NB,TRI,RING,PV,R,groups,rings,rotate,would,moves,findMove,step,gravity,reshuffle,goalsMet,newGame,save,load,idx}
+return{COLS,ROWS,N,S3,CX,CY,NB,TRI,RING,PV,YS,R,groups,rings,rotate,would,moves,findMove,step,gravity,reshuffle,goalsMet,newGame,save,load,idx}
 })();
 </script>
 
 <script>
 {
 // ===== 關卡資料 =====
-const {COLS,ROWS,N,S3,CX,CY,NB,TRI,PV}=HX;
+const {COLS,ROWS,N,S3,CX,CY,NB,TRI,PV,YS,RING}=HX;
 // 冰的分布：f(c,r) 回傳 0、1、2 層
 const mk=f=>[...Array(ROWS)].map((_,r)=>[...Array(COLS)].map((_,c)=>f(c,r)).join(''));
 const dc=(c,r)=>Math.hypot((c-5.5)*1.5,(r+(c&1?.5:0)-5.25)*1.73);
@@ -408,7 +409,7 @@ function frame(now){raf=0;let live=tweens.length||fx.length||dying.length||pops.
   if(live||dirty||specials||showHint){draw(now,showHint);dirty=false;}
   if(live||specials||showHint||tweens.length)kick();else setTimeout(kick,600);}
 
-function arrow(ht,d,col){const R=sc*dpr,[vx,vy]=P(ht.vx,ht.vy);ctx.lineWidth=R*.09;ctx.strokeStyle=col;const ar=ht.pivot?.62:.42,a0=-Math.PI/2,a1=a0+d*Math.PI*1.25;ctx.beginPath();ctx.arc(vx,vy,R*ar,a0,a1,d<0);ctx.stroke();
+function arrow(ht,d,col){const R=sc*dpr,[vx,vy]=P(ht.vx,ht.vy);ctx.lineWidth=R*.09;ctx.strokeStyle=col;const ar=ht.pivot||ht.y?.62:.42,a0=-Math.PI/2,a1=a0+d*Math.PI*1.25;ctx.beginPath();ctx.arc(vx,vy,R*ar,a0,a1,d<0);ctx.stroke();
   const ex=vx+R*ar*Math.cos(a1),ey=vy+R*ar*Math.sin(a1),ta=a1+d*Math.PI/2;ctx.beginPath();
   ctx.moveTo(ex+R*.15*Math.cos(ta),ey+R*.15*Math.sin(ta));ctx.lineTo(ex+R*.12*Math.cos(ta+2.3),ey+R*.12*Math.sin(ta+2.3));ctx.lineTo(ex+R*.12*Math.cos(ta-2.3),ey+R*.12*Math.sin(ta-2.3));ctx.closePath();ctx.fillStyle=col;ctx.fill();}
 // 手機上手指會擋住選取的地方，按住時在上方放大顯示
@@ -443,7 +444,7 @@ function draw(now,showHint){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.w
   const ht=down?down.t:hover;
   if(ht&&!g.busy&&!g.demo){outline(ht,'#ffd166',.11);const[vx,vy]=P(ht.vx,ht.vy),d=down&&down.btn===2?-SV.pref:SV.pref;
     ctx.beginPath();ctx.arc(vx,vy,R*.13,0,7);ctx.fillStyle='#ffd166';ctx.fill();
-    if(!ht.blast)arrow(ht,d,'#fff3d0');}
+    arrow(ht,d,'#fff3d0');}
   if(down&&down.type!=='mouse'&&down.t&&!g.busy&&sc<30)lens(down.t);
   const t=now;
   fx=fx.filter(f=>{const u=(t-f.t0)/f.ms;if(u>=1)return false;
@@ -458,7 +459,7 @@ function draw(now,showHint){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.w
 
 // ===== 限時模式 =====
 const TB={4:3,1:5,2:8,3:10};// 做出倍分珠、炸彈珠、星珠、蜂巢珠加的秒數
-const TX={bloom:10,hiveTri:15,wipe:30,chain:1,per10k:10};// 開花、蜂巢爆發、全盤清空、連鎖 3 段以上、每一萬分
+const TX={bloom:10,hiveTri:15,chain:1,per10k:10};// 開花、蜂巢爆發、連鎖 3 段以上、每一萬分
 let lastT=0,shownSec=-1;
 const fmt=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 function paused(){return document.hidden||OVS.some(o=>$(o).classList.contains('on'));}
@@ -471,9 +472,8 @@ function timeTick(now){const g=game;const dt=Math.min(100,now-lastT);lastT=now;
   return true}
 
 // ===== 操作 =====
-const BL=[...Array(N).keys()].map(i=>({blast:true,i,cells:[i],vx:CX[i],vy:CY[i]}));
 function pick(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left-ox)/sc,y=(e.clientY-r.top-oy)/sc;
-  if(game)for(let i=0;i<N;i++){const p=game.board[i];if(!p||Math.hypot(CX[i]-x,CY[i]-y)>=.62)continue;if(p.kind===5)return BL[i];if(PV[i]&&p.kind===3)return PV[i];}
+  if(game)for(let i=0;i<N;i++){const p=game.board[i];if(!p||Math.hypot(CX[i]-x,CY[i]-y)>=.62)continue;if(p.kind===5&&YS[i]){let m=0,md=9;RING[i].forEach((j,n)=>{const d=Math.hypot(CX[j]-x,CY[j]-y);if(d<md){md=d;m=n;}});return YS[i][m%2];}if(PV[i]&&p.kind===3)return PV[i];}
   let best=null,bd=.95;for(const t of TRI){const d=Math.hypot(t.vx-x,t.vy-y);if(d<bd){bd=d;best=t;}}return best;}
 cv.addEventListener('pointerdown',e=>{if(!game||game.demo||game.busy||game.over)return;const t=pick(e);if(!t)return;down={t,btn:e.button,type:e.pointerType};dirty=true;kick();});
 cv.addEventListener('pointermove',e=>{if(!game||game.demo)return;const t=pick(e);
@@ -485,19 +485,9 @@ cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hover=null;di
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 
 async function act(g,t,pref){if(!g||g.busy||g.over)return;lastAct=performance.now();hint=null;
-  if(t.blast){const p=g.board[t.i];if(!p||p.kind!==5)return;g.busy=true;
-    fx.push({type:'ring',x:CX[t.i],y:CY[t.i],big:7,t0:performance.now(),ms:900});
-    const res=HX.blast(g,t.i);if(g.left!=null)g.left--;g.used++;
-    const now=performance.now();for(const{p:q}of res.removed){dying.push(q);fx.push({type:'p',x:q.x,y:q.y,vx:(Math.random()-.5)*6,vy:-Math.random()*4,c:q.color>=0?PC[q.color]:HIVE,t0:now,ms:700});}
-    pops.push({txt:'+'+res.pts,x:CX[t.i],y:CY[t.i],t0:now,ms:1000,sz:.9});toast('全盤清空！');
-    if(g.mode==='time')addTime(g,TX.wipe,CX[t.i],CY[t.i]);bar();
-    await tween(260,u=>{for(const q of dying)q.s=1-u;});dying=[];
-    const mv=HX.gravity(g);let mx=0;for(const m of mv){m.p.x=CX[m.to];m.p.s=1;m.fy=m.fromY;m.ty=CY[m.to];m.p.y=m.fy;m.ms=(110+95*Math.sqrt(m.ty-m.fy))*SPD;mx=Math.max(mx,m.ms);}
-    await tween(mx/SPD,u=>{const el=u*mx;for(const m of mv){const q=Math.min(1,el/m.ms);m.p.y=m.fy+(m.ty-m.fy)*q*q;}});for(const m of mv)m.p.y=m.ty;
-    await cascade(g,null);if(g!==game)return;settle(g);g.busy=false;lastAct=performance.now();dirty=true;kick();return;}
   const n=t.cells.length;let k=null,j=0;
   if(t.pivot){if(!(g.board[t.i]&&g.board[t.i].kind===3))return;k=pref===1?1:5;j=1;}
-  else for(let m=1;m<n;m++){const kk=pref===1?m:n-m;if(HX.would(g,t,kk)){k=kk;j=m;break;}}
+  else{if(t.y&&!(g.board[t.i]&&g.board[t.i].kind===5))return;for(let m=1;m<n;m++){const kk=pref===1?m:n-m;if(HX.would(g,t,kk)){k=kk;j=m;break;}}}
   g.busy=true;const ps=t.cells.map(i=>g.board[i]),ang=ps.map(p=>Math.atan2(p.y-t.vy,p.x-t.vx)),rad=ps.map(p=>Math.hypot(p.y-t.vy,p.x-t.vx));
   const setA=off=>ps.forEach((p,m)=>{const a=ang[m]+off;p.x=t.vx+rad[m]*Math.cos(a);p.y=t.vy+rad[m]*Math.sin(a);});
   const spin=steps=>tween(200*steps,u=>{const x=u*steps,i=Math.min(steps-1,Math.floor(x)),f=x-i;setA(pref*(i+eio(f))*2*Math.PI/n);});
@@ -521,12 +511,12 @@ async function cascade(g,rot){let chain=1;
     for(const c of res.creates){const p=g.board[c.i];p.flash=1;}
     let mx=0,my=0;for(const{p}of res.removed){mx+=p.x;my+=p.y;}const n=res.removed.length||1;
     pops.push({txt:'+'+res.pts,x:mx/n,y:my/n,t0:now,ms:900,sz:.62});
-    if(g.mode==='time'&&!g.demo){let sec=0;for(const c of res.creates)sec+=TB[c.kind]||0;sec+=res.blooms.length*TX.bloom+(res.hiveTri||0)*TX.hiveTri+(res.wipe?TX.wipe:0)+(chain>=3?TX.chain:0);
+    if(g.mode==='time'&&!g.demo){let sec=0;for(const c of res.creates)sec+=TB[c.kind]||0;sec+=res.blooms.length*TX.bloom+(res.hiveTri||0)*TX.hiveTri+(chain>=3?TX.chain:0);
       if(g.tNext==null)g.tNext=(Math.floor((g.score-res.pts)/10000)+1)*10000;while(g.score>=g.tNext){sec+=TX.per10k;g.tNext+=10000;}
       addTime(g,sec,mx/n,my/n);}
     if(chain>1)pops.push({txt:'連鎖 ×'+chain,x:BW/2,y:BH/2,t0:now,ms:1000,sz:1.05,c:'#ffd166'});
     if(res.dbl)pops.push({txt:'×'+2**res.dbl,x:mx/n,y:my/n+.7,t0:now,ms:1000,sz:.9,c:'#ffd166'});
-    if(!g.demo){if(res.wipe)toast('全盤清空！');else if(res.hiveTri)toast('蜂巢爆發！');else if(res.blooms.length)toast('開花！');else if(res.creates.some(c=>c.kind===5))toast('黑星！');else if(res.creates.some(c=>c.kind===3))toast('蜂巢珠！');else if(res.creates.length){const k=Math.max(...res.creates.map(c=>c.kind===4?0:c.kind>2?0:c.kind));toast(k===2?'星珠！':k===1?'炸彈珠！':'倍分珠！');}}
+    if(!g.demo){if(res.hiveTri)toast('蜂巢爆發！');else if(res.blooms.length)toast('開花！');else if(res.creates.some(c=>c.kind===5))toast('黑星！');else if(res.creates.some(c=>c.kind===3))toast('蜂巢珠！');else if(res.creates.length){const k=Math.max(...res.creates.map(c=>c.kind===4?0:c.kind>2?0:c.kind));toast(k===2?'星珠！':k===1?'炸彈珠！':'倍分珠！');}}
     await tween(200,u=>{for(const p of dying)p.s=u<.25?1+u*.6:1.15*(1-(u-.25)/.75);for(const c of res.creates){const p=g.board[c.i];if(p)p.flash=1-u;}});
     dying=[];bar();
     const mv=HX.gravity(g);let mxMs=0;
