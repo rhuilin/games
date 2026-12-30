@@ -1651,27 +1651,15 @@ showTitle();
 <style>
 #ghm-b{position:fixed;left:max(8px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));z-index:2147483000;font:500 13px/1 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;padding:7px 11px;border-radius:999px;background:rgba(20,20,28,.6);color:#fff;text-decoration:none;opacity:.75;-webkit-tap-highlight-color:transparent}
 #ghm-b:hover,#ghm-b:focus-visible{opacity:1}
-#ghm-d{position:fixed;inset:0;z-index:2147483001;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
-#ghm-d[hidden]{display:none}
-#ghm-d .p{background:#fff;color:#222;border-radius:14px;padding:18px 20px;width:min(320px,100%);font:15px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.3)}
-#ghm-d .p b{font-size:17px}
-#ghm-d .p small{display:block;color:#666;font-size:14px;margin-top:4px}
-#ghm-d .r{display:flex;gap:10px;justify-content:flex-end;margin-top:16px}
-#ghm-d .r>*{font:inherit;padding:8px 16px;border-radius:10px;border:1px solid #ccc;background:#fff;color:#222;text-decoration:none;cursor:pointer}
-#ghm-d .r>a{background:#3d5a80;border-color:#3d5a80;color:#fff}
 </style>
 <a id="ghm-b" href="../">← 選單</a>
-<div id="ghm-d" hidden role="dialog" aria-modal="true" aria-labelledby="ghm-t"><div class="p"><b id="ghm-t">要離開回到遊戲選單嗎？</b><small>回來時可以讀取自動存檔接著玩。</small><div class="r"><button type="button" id="ghm-n">繼續玩</button><a href="../">回選單</a></div></div></div>
 <script>
 (function () {
-  var b = document.getElementById('ghm-b'), d = document.getElementById('ghm-d');
-  ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'keydown', 'wheel'].forEach(function (t) {
-    b.addEventListener(t, function (e) { e.stopPropagation(); });
-    d.addEventListener(t, function (e) { e.stopPropagation(); });
-  });
-  b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); d.hidden = false; document.getElementById('ghm-n').focus(); });
-  d.addEventListener('click', function (e) { e.stopPropagation(); if (e.target === d || e.target.id === 'ghm-n') d.hidden = true; });
-  d.addEventListener('keydown', function (e) { if (e.key === 'Escape') d.hidden = true; });
+  var b = document.getElementById('ghm-b');
+  ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'wheel'].forEach(function (t) { b.addEventListener(t, function (e) { e.stopPropagation(); }); });
+  function onHome() { try { return (function(e){return e&&e.classList.contains('on')})(document.getElementById('ttl')); } catch (e) { return true; } }
+  function sync() { var v = onHome(); b.style.display = v ? '' : 'none'; }
+  sync(); setInterval(sync, 400);
 })();
 </script>
 </body>

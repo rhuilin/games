@@ -1870,6 +1870,9 @@ if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data ? hot.data : {}
     b.addEventListener(t, function (e) { e.stopPropagation(); });
     d.addEventListener(t, function (e) { e.stopPropagation(); });
   });
+  function onHome() { try { return true; } catch (e) { return true; } }
+  function sync() { var v = onHome(); b.style.display = v ? '' : 'none'; if (!v) d.hidden = true; }
+  sync(); setInterval(sync, 400);
   b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); d.hidden = false; document.getElementById('ghm-n').focus(); });
   d.addEventListener('click', function (e) { e.stopPropagation(); if (e.target === d || e.target.id === 'ghm-n') d.hidden = true; });
   d.addEventListener('keydown', function (e) { if (e.key === 'Escape') d.hidden = true; });
