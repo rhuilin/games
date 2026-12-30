@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Rotary Hive</title>
-<meta name="claude:search" content="六角格轉珠消除遊戲：點三顆珠子的交會點把它們轉一圈，三顆同色貼成小三角形就會消除，上方補新珠子並可能連鎖。同色六顆圍成一圈會變出能轉動周圍六顆的蜂巢珠，另有倍分珠、炸彈珠和星珠。有計時模式（3 分鐘）、挑戰模式（30 步）和關卡模式，深色木紋配蜂蜜色的盤面。">
+<meta name="claude:search" content="六角格轉珠消除遊戲：點三顆珠子的交會點把它們轉一圈，三顆同色貼成小三角形就會消除，上方補新珠子並可能連鎖。同色六顆圍成一圈會變出能轉動周圍六顆的蜂巢珠，六顆蜂巢珠圍成一圈變出黑星，另有倍分珠、炸彈珠和星珠。有計時模式（3 分鐘）、挑戰模式（30 步）和關卡模式，深色木紋配蜂蜜色的盤面。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap">
@@ -112,7 +112,7 @@ button{touch-action:manipulation}
   <p>點蜂巢珠本身，周圍六顆會繞著它轉一格，方向跟上面一樣。不管有沒有消都會停在新位置，算一步，可以慢慢把顏色轉到想要的位置。蜂巢珠不會被炸掉。</p>
   <p>再用同色六顆把蜂巢珠圍起來，它會<b>開花</b>：盤面上那個顏色全部消掉，蜂巢珠也跟著消失。</p>
   <p>三顆蜂巢珠貼成小三角形會<b>爆發</b>：三顆一起消掉，周圍兩圈全部清空，加 1000 分。</p>
-  <p>六顆蜂巢珠圍成一圈會<b>全盤清空</b>：整個盤面消掉重新補珠，加 5000 分。</p>
+  <p>六顆蜂巢珠圍成一圈，這六顆會消掉，中間變成<b>黑星</b>，加 1000 分。點黑星會<b>全盤清空</b>：整個盤面消掉重新補珠，加 5000 分，算一步。</p>
   <h3>分數</h3>
   <p>一團消 n 顆得 10×n×(n−2) 分：3 顆 30、4 顆 80、5 顆 150、6 顆 240。圍一圈六顆加 300，開花加 500，被炸彈或星珠波及的每顆加 15。</p>
   <h3>連鎖</h3>
@@ -120,7 +120,7 @@ button{touch-action:manipulation}
   <h3>冰</h3>
   <p>在結冰的格子或它旁邊消除，冰就會裂一層，厚冰要兩次。</p>
   <h3>模式</h3>
-  <p><b>計時模式</b>：3 分鐘內拿最高分，轉珠不限步數。做出倍分珠加 5 秒、炸彈珠加 8 秒、星珠加 12 秒、蜂巢珠加 15 秒，開花加 15 秒、蜂巢爆發加 23 秒、全盤清空加 45 秒，連鎖 3 段以上再加 2 秒，分數每滿一萬分再加 10 秒。按左上角的暫停鍵、打開玩法或離開畫面時會暫停，剩 20 秒時計時變紅。</p>
+  <p><b>計時模式</b>：3 分鐘內拿最高分，轉珠不限步數。做出倍分珠加 3 秒、炸彈珠加 5 秒、星珠加 8 秒、蜂巢珠加 10 秒，開花加 10 秒、蜂巢爆發加 15 秒、用黑星全盤清空加 30 秒，連鎖 3 段以上再加 1 秒，分數每滿一萬分再加 10 秒。按左上角的暫停鍵、打開玩法或離開畫面時會暫停，剩 20 秒時計時變紅。</p>
   <p><b>挑戰模式</b>：30 步內拿最高分。</p>
   <p><b>關卡模式</b>：在步數內完成上方的目標，過關會開下一關，剩越多步星星越多。</p>
   <p>計時模式和挑戰模式的前 10 名分數記在主選單的「積分榜」，只存在這台裝置；中途回主選單，可以按「繼續」接著玩。</p>
@@ -219,16 +219,12 @@ function fill(g){const b=g.board;
 function step(g,rot,chain){const b=g.board,gs=groups(b),rs=rings(b),hts=TRI.filter(t=>hTriOK(b,t)),hrs=[];for(let i=0;i<N;i++)if(hRingAt(b,i))hrs.push(i);
   if(!gs.length&&!rs.length&&!hts.length&&!hrs.length)return null;
   const clear=new Set,inG=new Set,creates=[],trig=[],blooms=[];let base=0,bonus=0;
-  if(hrs.length){bonus+=5000*hrs.length;for(let i=0;i<N;i++)if(b[i])clear.add(i);
-    const iceHits=[];for(let i=0;i<N;i++)if(g.ice[i]>0){g.ice[i]--;iceHits.push(i);}
-    const removed=[];for(const i of clear){if(b[i].color>=0)g.col[b[i].color]++;removed.push({i,p:b[i]});b[i]=null;}
-    const pts=bonus*chain;g.score+=pts;g.cleared+=removed.length;
-    return{gs,rs,removed,creates,trig:[{i:hrs[0],kind:9,targets:[]}],blooms,pts,iceHits,wipe:true,hiveTri:0,dbl:0}}
+  for(const c of hrs){bonus+=1000;for(const j of RING[c])clear.add(j);creates.push({i:c,kind:5,color:-1});}
   for(const t of hts){bonus+=1000;const v=t.cells;for(const i of v)clear.add(i);
     const area=new Set;for(const i of v)for(const j of within2(i))area.add(j);
-    const tg=[...area].filter(j=>b[j]&&b[j].kind!==3);for(const j of tg)clear.add(j);
+    const tg=[...area].filter(j=>b[j]&&b[j].kind!==3&&b[j].kind!==5);for(const j of tg)clear.add(j);
     trig.push({i:v[0],x:t.vx,y:t.vy,kind:8,targets:tg});}
-  const centers=new Set(rs);
+  const centers=new Set([...rs,...hrs]);
   for(const gr of gs){const n=gr.length;base+=10*n*(n-2);for(const i of gr){clear.add(i);inG.add(i);}
     if(n>=4){const cand=gr.filter(i=>!b[i].kind&&!centers.has(i));
       if(cand.length){let a=cand.find(i=>rot&&rot.has(i));
@@ -241,17 +237,17 @@ function step(g,rot,chain){const b=g.board,gs=groups(b),rs=rings(b),hts=TRI.filt
   const anchors=new Set(creates.map(c=>c.i));
   const q=[...clear].filter(i=>b[i].kind===1||b[i].kind===2),done=new Set;
   while(q.length){const i=q.shift();if(done.has(i))continue;done.add(i);const p=b[i];
-    const tg=(p.kind===1?NB[i]:[...Array(N).keys()].filter(j=>j!==i&&cl(b,j)===p.color)).filter(j=>b[j]&&b[j].kind!==3);
+    const tg=(p.kind===1?NB[i]:[...Array(N).keys()].filter(j=>j!==i&&cl(b,j)===p.color)).filter(j=>b[j]&&b[j].kind!==3&&b[j].kind!==5);
     trig.push({i,kind:p.kind,color:p.color,targets:tg});
     for(const j of tg)if(!clear.has(j)){clear.add(j);if(b[j].kind)q.push(j);}}
   for(const bl of blooms){clear.add(bl.i);trig.push({i:bl.i,kind:2,color:bl.color,targets:[...clear].filter(j=>cl(b,j)===bl.color)});}
-  let extra=0;for(const i of clear)if(!inG.has(i)&&b[i].kind!==3)extra++;
+  let extra=0;for(const i of clear)if(!inG.has(i)&&b[i].kind!==3&&b[i].kind!==5)extra++;
   let dbl=0;for(const i of clear)if(!anchors.has(i)&&b[i].kind===4)dbl++;
   const pts=(base+extra*15+blooms.length*500+bonus)*chain*2**dbl;
   const hitSet=new Set([...clear,...anchors]);for(const i of[...hitSet])for(const j of NB[i])hitSet.add(j);
   const iceHits=[];for(const i of hitSet)if(g.ice[i]>0){g.ice[i]--;iceHits.push(i);}
   const removed=[];for(const i of clear)if(!anchors.has(i)){if(b[i].color>=0)g.col[b[i].color]++;removed.push({i,p:b[i]});b[i]=null;}
-  for(const c of creates){b[c.i].kind=c.kind;if(c.kind===3)b[c.i].color=-1;}
+  for(const c of creates){b[c.i].kind=c.kind;if(c.kind===3||c.kind===5)b[c.i].color=-1;}
   g.score+=pts;g.cleared+=removed.length;
   return{gs,rs,removed,creates,trig,blooms,pts,iceHits,hiveTri:hts.length,dbl}}
 function gravity(g){const b=g.board,mv=[];
@@ -274,7 +270,10 @@ function newGame(o){const g={v:2,mode:o.mode,lv:o.lv??null,date:o.date??null,nc:
   fill(g);return g}
 function save(g){const o={...g};delete o.busy;delete o.demo;delete o.over;o.board=g.board.map(p=>[p.color,p.kind]);return o}
 function load(o){const g={...o,ice:[...o.ice],col:[...o.col],busy:false,over:false,demo:false};g.board=o.board.map(([c,k])=>piece(g,c,k));return g}
-return{COLS,ROWS,N,S3,CX,CY,NB,TRI,RING,PV,R,groups,rings,rotate,would,moves,findMove,step,gravity,reshuffle,goalsMet,newGame,save,load,idx}
+function blast(g,i){const b=g.board;if(!b[i]||b[i].kind!==5)return null;const removed=[];
+  for(let j=0;j<N;j++)if(b[j]){if(b[j].color>=0)g.col[b[j].color]++;removed.push({i:j,p:b[j]});b[j]=null;}
+  for(let j=0;j<N;j++)if(g.ice[j]>0)g.ice[j]--;g.score+=5000;g.cleared+=removed.length;return{removed,pts:5000}}
+return{blast,COLS,ROWS,N,S3,CX,CY,NB,TRI,RING,PV,R,groups,rings,rotate,would,moves,findMove,step,gravity,reshuffle,goalsMet,newGame,save,load,idx}
 })();
 </script>
 
@@ -373,6 +372,10 @@ const BASES={
  }};
 function sprite(color,kind){const k=color+'_'+kind;if(sprites[k])return sprites[k];
   const R=.9*sc*dpr,sz=Math.ceil(R*2+4),c=document.createElement('canvas');c.width=c.height=sz;const x=sz/2,y=sz/2,g=c.getContext('2d');
+  if(kind===5){const gr=g.createRadialGradient(x,y-R*.2,R*.1,x,y,R);gr.addColorStop(0,'#3a3150');gr.addColorStop(1,'#07060c');hexPath(g,x,y,R);g.fillStyle=gr;g.fill();
+    g.lineWidth=Math.max(1,R*.08);g.strokeStyle='#b9a6ff';g.stroke();
+    g.save();g.shadowColor='#c9b8ff';g.shadowBlur=R*.4;g.fillStyle='#ffffff';g.beginPath();for(let n=0;n<12;n++){const a=n*Math.PI/6-Math.PI/2,rr=n%2?R*.22:R*.62;g.lineTo(x+rr*Math.cos(a),y+rr*Math.sin(a));}g.closePath();g.fill();g.restore();
+    return sprites[k]=c;}
   const base=kind===3?HIVE:PC[color];
   (BASES[SV.theme]||BASES.honey)(g,x,y,R,base,kind===3?6:color,kind===0);
   if(kind===0);
@@ -440,7 +443,7 @@ function draw(now,showHint){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.w
   const ht=down?down.t:hover;
   if(ht&&!g.busy&&!g.demo){outline(ht,'#ffd166',.11);const[vx,vy]=P(ht.vx,ht.vy),d=down&&down.btn===2?-SV.pref:SV.pref;
     ctx.beginPath();ctx.arc(vx,vy,R*.13,0,7);ctx.fillStyle='#ffd166';ctx.fill();
-    arrow(ht,d,'#fff3d0');}
+    if(!ht.blast)arrow(ht,d,'#fff3d0');}
   if(down&&down.type!=='mouse'&&down.t&&!g.busy&&sc<30)lens(down.t);
   const t=now;
   fx=fx.filter(f=>{const u=(t-f.t0)/f.ms;if(u>=1)return false;
@@ -454,8 +457,8 @@ function draw(now,showHint){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.w
   ctx.globalAlpha=1;}
 
 // ===== 限時模式 =====
-const TB={4:5,1:8,2:12,3:15};// 做出倍分珠、炸彈珠、星珠、蜂巢珠加的秒數
-const TX={bloom:15,hiveTri:23,wipe:45,chain:2,per10k:10};// 開花、蜂巢爆發、全盤清空、連鎖 3 段以上、每一萬分
+const TB={4:3,1:5,2:8,3:10};// 做出倍分珠、炸彈珠、星珠、蜂巢珠加的秒數
+const TX={bloom:10,hiveTri:15,wipe:30,chain:1,per10k:10};// 開花、蜂巢爆發、全盤清空、連鎖 3 段以上、每一萬分
 let lastT=0,shownSec=-1;
 const fmt=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 function paused(){return document.hidden||OVS.some(o=>$(o).classList.contains('on'));}
@@ -468,8 +471,9 @@ function timeTick(now){const g=game;const dt=Math.min(100,now-lastT);lastT=now;
   return true}
 
 // ===== 操作 =====
+const BL=[...Array(N).keys()].map(i=>({blast:true,i,cells:[i],vx:CX[i],vy:CY[i]}));
 function pick(e){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left-ox)/sc,y=(e.clientY-r.top-oy)/sc;
-  if(game)for(let i=0;i<N;i++){const p=game.board[i];if(PV[i]&&p&&p.kind===3&&Math.hypot(CX[i]-x,CY[i]-y)<.62)return PV[i];}
+  if(game)for(let i=0;i<N;i++){const p=game.board[i];if(!p||Math.hypot(CX[i]-x,CY[i]-y)>=.62)continue;if(p.kind===5)return BL[i];if(PV[i]&&p.kind===3)return PV[i];}
   let best=null,bd=.95;for(const t of TRI){const d=Math.hypot(t.vx-x,t.vy-y);if(d<bd){bd=d;best=t;}}return best;}
 cv.addEventListener('pointerdown',e=>{if(!game||game.demo||game.busy||game.over)return;const t=pick(e);if(!t)return;down={t,btn:e.button,type:e.pointerType};dirty=true;kick();});
 cv.addEventListener('pointermove',e=>{if(!game||game.demo)return;const t=pick(e);
@@ -481,6 +485,16 @@ cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hover=null;di
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 
 async function act(g,t,pref){if(!g||g.busy||g.over)return;lastAct=performance.now();hint=null;
+  if(t.blast){const p=g.board[t.i];if(!p||p.kind!==5)return;g.busy=true;
+    fx.push({type:'ring',x:CX[t.i],y:CY[t.i],big:7,t0:performance.now(),ms:900});
+    const res=HX.blast(g,t.i);if(g.left!=null)g.left--;g.used++;
+    const now=performance.now();for(const{p:q}of res.removed){dying.push(q);fx.push({type:'p',x:q.x,y:q.y,vx:(Math.random()-.5)*6,vy:-Math.random()*4,c:q.color>=0?PC[q.color]:HIVE,t0:now,ms:700});}
+    pops.push({txt:'+'+res.pts,x:CX[t.i],y:CY[t.i],t0:now,ms:1000,sz:.9});toast('全盤清空！');
+    if(g.mode==='time')addTime(g,TX.wipe,CX[t.i],CY[t.i]);bar();
+    await tween(260,u=>{for(const q of dying)q.s=1-u;});dying=[];
+    const mv=HX.gravity(g);let mx=0;for(const m of mv){m.p.x=CX[m.to];m.p.s=1;m.fy=m.fromY;m.ty=CY[m.to];m.p.y=m.fy;m.ms=(110+95*Math.sqrt(m.ty-m.fy))*SPD;mx=Math.max(mx,m.ms);}
+    await tween(mx/SPD,u=>{const el=u*mx;for(const m of mv){const q=Math.min(1,el/m.ms);m.p.y=m.fy+(m.ty-m.fy)*q*q;}});for(const m of mv)m.p.y=m.ty;
+    await cascade(g,null);if(g!==game)return;settle(g);g.busy=false;lastAct=performance.now();dirty=true;kick();return;}
   const n=t.cells.length;let k=null,j=0;
   if(t.pivot){if(!(g.board[t.i]&&g.board[t.i].kind===3))return;k=pref===1?1:5;j=1;}
   else for(let m=1;m<n;m++){const kk=pref===1?m:n-m;if(HX.would(g,t,kk)){k=kk;j=m;break;}}
@@ -512,7 +526,7 @@ async function cascade(g,rot){let chain=1;
       addTime(g,sec,mx/n,my/n);}
     if(chain>1)pops.push({txt:'連鎖 ×'+chain,x:BW/2,y:BH/2,t0:now,ms:1000,sz:1.05,c:'#ffd166'});
     if(res.dbl)pops.push({txt:'×'+2**res.dbl,x:mx/n,y:my/n+.7,t0:now,ms:1000,sz:.9,c:'#ffd166'});
-    if(!g.demo){if(res.wipe)toast('全盤清空！');else if(res.hiveTri)toast('蜂巢爆發！');else if(res.blooms.length)toast('開花！');else if(res.creates.some(c=>c.kind===3))toast('蜂巢珠！');else if(res.creates.length){const k=Math.max(...res.creates.map(c=>c.kind===4?0:c.kind));toast(k===2?'星珠！':k===1?'炸彈珠！':'倍分珠！');}}
+    if(!g.demo){if(res.wipe)toast('全盤清空！');else if(res.hiveTri)toast('蜂巢爆發！');else if(res.blooms.length)toast('開花！');else if(res.creates.some(c=>c.kind===5))toast('黑星！');else if(res.creates.some(c=>c.kind===3))toast('蜂巢珠！');else if(res.creates.length){const k=Math.max(...res.creates.map(c=>c.kind===4?0:c.kind>2?0:c.kind));toast(k===2?'星珠！':k===1?'炸彈珠！':'倍分珠！');}}
     await tween(200,u=>{for(const p of dying)p.s=u<.25?1+u*.6:1.15*(1-(u-.25)/.75);for(const c of res.creates){const p=g.board[c.i];if(p)p.flash=1-u;}});
     dying=[];bar();
     const mv=HX.gravity(g);let mxMs=0;
