@@ -31,6 +31,7 @@ button:focus-visible{outline:3px solid var(--honey);outline-offset:2px}
 .ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;z-index:5;background:rgba(20,14,9,.5)}
 .ov.on{display:flex}
 #title{background:rgba(0,0,0,.35)}
+#pause{background:#000}
 .card{position:relative}
 #bTheme{position:absolute;top:12px;right:12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:26px 24px;width:min(440px,100%);max-height:100%;overflow:auto;box-shadow:0 24px 70px rgba(0,0,0,.55)}
@@ -66,7 +67,7 @@ button{touch-action:manipulation}
 <body>
 <div id="app">
   <header id="bar" class="hide">
-    <button class="ib" id="back" aria-label="回主選單">←</button>
+    <button class="ib" id="back" aria-label="暫停" title="暫停"><svg viewBox="0 0 24 24" width="22" height="22"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"/></svg></button>
     <span id="lbl"></span>
     <div id="goals"></div>
     <span class="tools" style="display:flex;gap:8px"><button class="ib" id="dir" aria-label="切換旋轉方向" title="旋轉方向">↻</button>
@@ -115,7 +116,7 @@ button{touch-action:manipulation}
   <h3>冰</h3>
   <p>在結冰的格子或它旁邊消除，冰就會裂一層，厚冰要兩次。</p>
   <h3>模式</h3>
-  <p><b>計時模式</b>：3 分鐘內拿最高分，轉珠不限步數。做出倍分珠加 3 秒、炸彈珠加 5 秒、星珠加 8 秒、蜂巢珠加 10 秒，開花加 10 秒、蜂巢爆發加 15 秒、全盤清空加 30 秒，連鎖 3 段以上再加 1 秒。打開玩法或離開畫面時會暫停，剩 20 秒時計時變紅。</p>
+  <p><b>計時模式</b>：3 分鐘內拿最高分，轉珠不限步數。做出倍分珠加 3 秒、炸彈珠加 5 秒、星珠加 8 秒、蜂巢珠加 10 秒，開花加 10 秒、蜂巢爆發加 15 秒、全盤清空加 30 秒，連鎖 3 段以上再加 1 秒。按左上角的暫停鍵、打開玩法或離開畫面時會暫停，剩 20 秒時計時變紅。</p>
   <p><b>挑戰模式</b>：30 步內拿最高分。</p>
   <p><b>關卡模式</b>：在步數內完成上方的目標，過關會開下一關，剩越多步星星越多。</p>
   <p>計時模式和挑戰模式會記住最高分；中途回主選單，可以按「繼續」接著玩。</p>
@@ -124,6 +125,13 @@ button{touch-action:manipulation}
   <h3>其他</h3>
   <p>盤面上沒有能消的轉法時會自動洗牌。停著一陣子會亮出一個能消的位置。進度存在這台裝置的瀏覽器裡。</p>
   <button class="big" id="helpBack">知道了</button>
+</div></div>
+
+<div class="ov" id="pause"><div class="card">
+  <h2>暫停</h2>
+  <button class="big" id="pResume">繼續</button>
+  <button class="big sec" id="pRestart">重新開始</button>
+  <button class="big sec" id="pHome">回主選單</button>
 </div></div>
 
 <div class="ov" id="result"><div class="card">
@@ -538,7 +546,7 @@ function bar(){const g=game;if(!g||g.demo)return;
 
 // ===== 畫面切換 =====
 let toastT=0;function toast(s){const t=$('toast');t.textContent=s;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1100);}
-const OVS=['title','levels','help','result'];let helpFrom='title';
+const OVS=['title','levels','help','result','pause'];let helpFrom='title';
 function show(id){for(const o of OVS)$(o).classList.toggle('on',o===id);}
 function begin(g){game=g;place(g);hover=down=hint=null;dying=[];fx=[];pops=[];lastAct=performance.now();
   $('bar').classList.remove('hide');show(null);bar();if(!g.demo){SV.cur=HX.save(g);persist();}dirty=true;kick();}
@@ -560,7 +568,11 @@ $('bCont').onclick=()=>{const c=SV.cur;if(!c)return;try{if(c.board.length!==N)th
 $('bHelp').onclick=()=>{helpFrom='title';show('help');};
 $('hbtn').onclick=()=>{helpFrom=null;show('help');};
 $('helpBack').onclick=()=>show(helpFrom);
-$('back').onclick=toTitle;$('rHome').onclick=toTitle;
+$('back').onclick=()=>{if(!game||game.demo||game.over)return;down=hover=null;show('pause');};
+$('pResume').onclick=()=>{show(null);lastAct=performance.now();dirty=true;kick();};
+$('pRestart').onclick=()=>{const g=game;if(g&&!g.demo)again(g);};
+$('pHome').onclick=toTitle;$('rHome').onclick=toTitle;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&game&&!game.demo&&!game.over&&!OVS.some(o=>$(o).classList.contains('on')))show('pause');});
 $('bTheme').onclick=()=>{SV.theme=THEMES[(THEMES.indexOf(SV.theme)+1)%THEMES.length];persist();sprites={};dirty=true;kick();};
 $('dir').onclick=()=>{SV.pref=-SV.pref;persist();bar();toast(SV.pref===1?'順時針':'逆時針');dirty=true;kick();};
 
