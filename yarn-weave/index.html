@@ -47,7 +47,7 @@ h1{font-size:26px;margin:8px 0 2px;letter-spacing:.04em}
 .pic{background:var(--panel);border:0;border-left:12px solid var(--wood);border-right:12px solid var(--wood);box-shadow:inset 0 0 0 1px var(--wood2);border-radius:6px;padding:6px 4px;display:flex;justify-content:center;position:relative}
 .pic canvas{max-width:100%;display:block}
 .prog{position:absolute;right:12px;top:10px;font-size:12px;color:var(--muted);background:var(--panel);padding:0 6px;border-radius:8px}
-.tray{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px;display:grid;gap:6px;grid-template-columns:repeat(var(--cap),minmax(0,30px));justify-content:center;gap:4px}
+.tray{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px;display:grid;gap:6px;grid-template-columns:repeat(var(--cap),minmax(0,42px));justify-content:center;gap:4px}
 .slot{aspect-ratio:1;border-radius:8px;background:var(--slot);position:relative;display:grid;place-items:center;padding:3px}
 .sp{width:100%;height:100%;position:relative}
 .sp svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 0 rgba(0,0,0,.22))}
@@ -56,8 +56,6 @@ h1{font-size:26px;margin:8px 0 2px;letter-spacing:.04em}
 .tray .slot .sp{width:92%;height:92%}
 .tray .bar{position:absolute;left:12%;right:12%;bottom:1px;height:3px;border-radius:2px;background:rgba(0,0,0,.18);overflow:hidden}
 .tray .bar i{display:block;height:100%;width:calc(var(--p)*1%);background:var(--ok)}
-.tray .sp.wait svg{filter:saturate(.3) brightness(.95) drop-shadow(0 2px 0 rgba(0,0,0,.22))}
-.tray .sp.wait::after{content:"等";position:absolute;right:-4px;top:-4px;background:var(--warn);color:#fff;border-radius:8px;font-size:11px;padding:0 5px;z-index:3}
 .tray .sp.pop{animation:pop .25s ease-out}
 .sp.incoming{visibility:hidden}
 .sp.fly svg{filter:drop-shadow(0 4px 3px rgba(0,0,0,.25))}
@@ -75,7 +73,7 @@ h1{font-size:26px;margin:8px 0 2px;letter-spacing:.04em}
 .cell.empty{background:rgba(120,110,70,.07);border-radius:8px}
 .cell .sp,.cell .box{pointer-events:none}
 .cell.open{box-shadow:0 3px 0 rgba(0,0,0,.2)}
-.cell.lock .sp:not(.hid) .bd{fill:color-mix(in srgb,var(--c) 42%,#e6e6e6)}
+.cell.lock{background:#dcd6c4}
 .cell.lock .sp:not(.hid){filter:none}
 .cell.lock{opacity:1}
 .cell.shake{animation:shake .3s}
@@ -522,7 +520,7 @@ function start(i, k) {
     <button class="btn${flat ? ' on' : ''}" id="flt" title="平塗模式：毛線和圖案都用純色，方便比對顏色">平塗</button><button class="btn" id="spd">×1</button><button class="btn" id="rst">重來</button><button class="btn" id="hlp">？</button></div>
     <div class="stage"><div class="left"><div><div class="sec"><b>圖案</b><span>每一欄只能織最下面那格</span></div><div class="pic"><canvas id="pic"></canvas><span class="prog" id="prog"></span></div></div>
     <div><div class="sec"><b>暫存區</b><span id="trayn"></span></div><div class="tray" id="tray" style="--cap:${L.trayCap}"></div></div></div>
-    <div><div class="sec"><b>毛線盤</b><span>只能點立起來的毛線（顏色淡淡的還被擋住）</span></div><div class="bpanel"><div class="board" id="board" style="--cols:${cols}"></div></div><div class="legend" id="legend"></div></div></div>`;
+    <div><div class="sec"><b>毛線盤</b><span>只能點立起來的毛線</span></div><div class="bpanel"><div class="board" id="board" style="--cols:${cols}"></div></div><div class="legend" id="legend"></div></div></div>`;
   { const has = { i: 0, q: 0, b: 0, rp: 0 }; g.grid.forEach((row) => row.forEach((x) => { if (x) { if (x.k !== 's') has[x.k] = 1; if (x.rp) has.rp = 1; } }));
     $('#legend').innerHTML = (has.i ? `<span>❄ 冰塊：露出後再點 ${L.iceTaps || 4} 次別的才融化</span>` : '') + (has.q ? '<span>？ 露出來才看得到顏色</span>' : '') + (has.rp ? '<span>🪢 繩子：兩捆一起拿</span>' : '') + (has.b ? '<span>📦 重疊箱：點掉箭頭指的那顆，箱子就推出下一捆</span>' : ''); }
   $('#back').onclick = home; $('#rst').onclick = () => start(li); $('#hlp').onclick = help;
@@ -695,7 +693,7 @@ function renderTray(newIds) {
     const s = g.tray[i];
     if (!s) { h += '<div class="slot"></div>'; continue; }
     const p = Math.round((s.n - s.rem) / s.n * 100);
-    h += `<div class="slot" style="--p:${p}"><div class="sp ${s.wait ? 'wait' : ''} ${flying.has(s.id) ? 'incoming' : ''}" data-id="${s.id}" style="${colStyle(L, s.c)}">${yarn(null, 'bob')}</div><div class="bar"><i></i></div></div>`;
+    h += `<div class="slot" style="--p:${p}"><div class="sp ${flying.has(s.id) ? 'incoming' : ''}" data-id="${s.id}" style="${colStyle(L, s.c)}">${yarn(null, 'bob')}</div><div class="bar"><i></i></div></div>`;
   }
   $('#tray').innerHTML = h;
   const tn = $('#trayn'); if (tn) tn.textContent = g.tray.length + ' / ' + g.cap;
@@ -826,7 +824,7 @@ function help() {
   o.innerHTML = `<div class="dlg"><h2>玩法</h2><ul>
   <li>點下方的毛線，會丟進中間的<b>暫存區</b>，自動開始織上方的圖案。</li>
   <li>只有<b>旁邊有空位</b>的毛線能點（最上面一排一開始就能點）。</li>
-  <li>每個毛線只織自己的顏色。圖案<b>每一欄各自往下掉</b>，只能織每一欄最下面那格（有紅框的），織掉後上面的格子立刻掉下來，但掉下來的要排在原本那一列織完之後才輪到（一列內先 1、3、5…再 2、4、6…）；沒有任何一欄底下是這個顏色就先「等」。</li>
+  <li>每個毛線只織自己的顏色。圖案<b>每一欄各自往下掉</b>，只能織每一欄最下面那格（有紅框的），織掉後上面的格子立刻掉下來，但掉下來的要排在原本那一列織完之後才輪到（一列內先 1、3、5…再 2、4、6…）；沒有任何一欄底下是這個顏色，就先停在暫存區。</li>
   <li>暫存區的毛線底下有進度條，織完就會離開暫存區。</li>
   <li>❄ 冰塊：露出來後，再點別的毛線幾次才會融化。</li>
   <li>？ 問號：露出來才看得到顏色。</li>
