@@ -85,6 +85,7 @@ h1{margin:0;font-size:clamp(52px,15vw,84px);line-height:1;text-align:center;colo
 @media(max-height:560px){.foe button{height:38px}#top{justify-content:flex-start}#chips{margin-left:auto;order:3}#chips2{width:auto;order:2;margin-left:auto}#chips2~*,#chips2:not(:empty)+#chips{margin-left:0}#menu>div{gap:8px;padding-block:8px}h1{font-size:40px;-webkit-text-stroke-width:9px}.pick .g{aspect-ratio:auto;height:84px}.pick .g .a{width:auto;height:76px}.pick .g .t{width:auto;height:74px}.dif button{min-height:0;padding:6px 4px}.act .go{height:52px}.hud{max-width:none}#bot{flex-direction:row-reverse;align-items:flex-end;justify-content:space-between}#panel{width:min(360px,46vw)}.bar{gap:8px;margin-left:auto}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}#flash>*{opacity:1}}
 @media(max-height:560px){.res{gap:8px!important;padding:12px 16px!important;max-width:520px}.res>img{width:64px!important;position:absolute;left:18px;top:8px}.res>.nm{font-size:24px!important}.res .stars svg{width:34px;height:34px}.res .sc4{gap:6px}.res .sc4 div{padding:4px 10px}.res{position:relative}}
+.ver{position:absolute;right:calc(14px + env(safe-area-inset-right));top:calc(12px + env(safe-area-inset-top));font-style:normal;font-size:15px;opacity:.75}
 </style>
 </head>
 <body>
@@ -383,6 +384,7 @@ if(typeof module!=='undefined')module.exports=G;
 const $=id=>document.getElementById(id), W=92, SQ=.68, R=W/Math.sqrt(3), PIT=1.5*R*SQ, SC=3;
 const COL=['#ff8a2b','#d8437a','#3b7ddd','#8e5bd6','#f2c521','#14a89b','#4a5363'], DK=['#cc5f10','#a12857','#2456a6','#623a9e','#b98e08','#0b766d','#2c323e'], INK=c=>c===4?'#2d3340':'#fff', DIF=['練習生','新手','菁英','大師'];
 const KEY='formosa-beasts.v4', REC=KEY+'.rec';
+const VER='1.0'; // 版本號：每次更新網站都要加，並寫進 CHANGELOG.md
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}}, store=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 // ---------- 圖 ----------
@@ -550,7 +552,7 @@ function overUI(){const v=S.over,k=G.kind(S,S.me)+'-'+S.diff+'-'+(S.tribes.lengt
   const g=n=>`<b class="gr g${n}">${G.GR[n]}</b>`,sc=v.sc,rw=(i,t,x)=>`<div>${i}<span>${t}</span>${x}</div>`;
   modal(`<div class="card big res" style="padding-top:26px">${img(`u${G.kind(S,v.w)}4@${col(v.w)}`,'style="width:130px"')}<div class="nm" style="font-size:32px">${v.win?'勝利':'落敗'}</div>${v.win?`<div class="stars">${[0,1,2].map(n=>star(n<v.stars,54)).join('')}${v.crown?crown(58):''}</div>`:''}<div class="sc4">${v.win?rw(ic(I.hour,24),`${v.turn} 回合`,g(v.gt))+rw(ic(I.sword,24),`${v.kills}：${v.lost}`,g(v.gk)):rw(ic(I.hour,24),`${v.turn} 回合`,'')+rw(ic(I.sword,24),`${v.kills}：${v.lost}`,'')}${rw(ic(I.eye,24),'探索',sc.see)}${rw(ic(I.home,24),'發展',sc.dev)}${rw(ic(I.flag,24),'戰鬥',sc.war)}${rw(ic(I.star,24,'#c97f0a','#ffc93c',1.6),'總分',v.total)}</div><div class="act" style="width:100%"><button class="ib" data-home aria-label="選單" style="background:var(--sub)">${ic(I.home,28)}</button><button class="go" data-new>${ic(I.play,24,'#fff','#fff')}再玩</button></div></div>`)}
 function menu(){run++;busy=false;S=null;sel=pend=undo=null;modal('');$('game').hidden=true;$('help').hidden=true;const s=load(KEY),rec=load(REC)||{};const M=$('menu');M.hidden=false;dirty=true;
-  M.innerHTML=`<div><h1>福爾摩獸</h1><div class="pick" role="group" aria-label="部族">${[0,1,2].map(o=>`<button data-o="${o}" aria-pressed="${o===pickO}"><div class="g">${img('g'+o,'class="t"')}${img(`u${o}4`,'class="a"')}</div><span>${G.TRIBE[o]}</span></button>`).join('')}</div>
+  M.innerHTML=`<i class="ver">v${VER}</i><div><h1>福爾摩獸</h1><div class="pick" role="group" aria-label="部族">${[0,1,2].map(o=>`<button data-o="${o}" aria-pressed="${o===pickO}"><div class="g">${img('g'+o,'class="t"')}${img(`u${o}4`,'class="a"')}</div><span>${G.TRIBE[o]}</span></button>`).join('')}</div>
   <div class="foe" role="group" aria-label="對手數">${[1,2,3,4,5,6].map(n=>`<button data-n="${n}" aria-pressed="${n===pickN}">1V${n}</button>`).join('')}</div>
   <div class="dif" role="group" aria-label="難度">${DIF.map((n,d)=>{const b=rec[pickO+'-'+d+'-'+pickN]||{s:0};return`<button data-d="${d}" aria-pressed="${d===pickD}">${n}<span class="stars">${[0,1,2].map(k=>star(k<b.s,17)).join('')}${b.c?crown(18):''}</span></button>`}).join('')}</div>
   <div class="act"><button class="ib" data-help aria-label="說明" style="height:62px;width:62px">${ic(I.q,32)}</button>${s?`<button class="go" data-cont style="background:#fff;color:var(--ink);box-shadow:var(--sh)">繼續<span class="row" style="font-size:16px">1V${s.tribes.length-1}</span></button>`:''}<button class="go" data-start>${s?'新局':'開始'}</button></div></div>`}
