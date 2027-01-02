@@ -114,7 +114,7 @@ const ORDER=[0,2,1,3,5,6,7,8,9,10];
 const TRIBE=['石虎族','獼猴族','藍鵲族'], START=['p1','g1','h1'], EXTRA=[2,5,3];
 const SIZE=[0,0,6,6,7,8,8,9]; // 依總人數：地圖半徑
 const UPS=[null,['gold','eye'],['wide','pop'],['coin','dev'],['guard']], upsOf=lv=>UPS[Math.min(lv-1,4)], UPGOLD=5;
-const COST={gather:2,site:5,mill:5,big:5,wall:5,guild:10,road:2,port:7}, XP=3, BOX=['gold','unit','eye','dev','tech'], BOXGOLD=15;
+const COST={gather:2,site:5,mill:5,big:5,wall:5,guild:10,road:2,port:7}, XP=3, BOX=['gold','unit','eye','dev','tech'], BOXGOLD=15, GIFT=50;
 // 五條資源線：生產點（直接採）、設施點、第二層設施
 const LINE={s:{raw:'oy',site:'co',name:['牡蠣','珊瑚養殖場','海上養殖場']},p:{raw:'fr',site:'fa',name:['水果','農場','風車']},a:{raw:'in',site:'fo',name:['昆蟲','伐木場','造紙廠']},h:{raw:'gr',site:'sp',name:['牧草','營地','牧場']},g:{raw:'yu',site:'ir',name:['玉石','礦場','採石場']}};
 const RAW={},SITE={};for(const l in LINE){RAW[LINE[l].raw]=l;SITE[LINE[l].site]=l}
@@ -306,7 +306,7 @@ const rank=S=>all(S).filter(o=>S.tribes[o].alive).sort((a,b)=>score(S,b).all-sco
 function check(S){if(S.over)return;const al=all(S).filter(o=>S.tribes[o].alive);if(al.length===1)finish(S,al[0]);else if(!S.tribes[S.me].alive&&!S.sim)finish(S,rank(S)[0])}
 function finish(S,w){const win=w===S.me,p=S.tribes[S.me],e=S.tribes.length-1,a=gTurn(S.turn,e),b=gKill(p.kills,p.lost),sc=score(S,S.me),st=win?1+(a===0?1:0)+(b===0?1:0):0;
   S.over={w,win,stars:st,crown:st===3&&S.diff===3,turn:S.turn,kills:p.kills,lost:p.lost,gt:a,gk:b,sc,total:sc.all+(win?GP[a]+GP[b]:0),score:all(S).map(o=>score(S,o).all)}}
-function begin(S,o){S.cur=o;const p=S.tribes[o];if(!p.alive)return;if(S.turn>1)p.gold+=income(S,o);if(S.turn===2&&o===S.me&&S.diff===0)p.gold+=50;if(p.study&&S.turn>1){p.tech.push(p.study);p.study=null}
+function begin(S,o){S.cur=o;const p=S.tribes[o];if(!p.alive)return;if(S.turn>1)p.gold+=income(S,o);if(S.turn===2&&o===S.me&&S.diff===0)p.gold+=GIFT;if(p.study&&S.turn>1){p.tech.push(p.study);p.study=null}
   for(const u of S.units)if(u.o===o)u.mv=u.at=u.moved=0;see(S,o)}
 const rest=(S,u)=>{const h=owner(S,u.i)===u.o?8:4;return Math.min(hpMax(u)-u.hp,Math.round(h*(has(S,u.o,'g6')&&(u.k===5||u.k===6)?1.5:1)))};
 function end(S){const o=S.cur;for(const u of S.units)if(u.o===o&&!u.mv&&!u.at)u.hp+=rest(S,u);
@@ -375,7 +375,7 @@ function* ai(S,o,lv=S.tribes[o].lv){
   }
   if(S.over)return;yield* spend(1);yield* ups();
 }
-return{get H(){return H},get NB(){return NB},get DM(){return DM},U,K,SEA,ABIL,ORDER,TRIBE,TECH,LV,PRE,LINE,RAW,SITE,COST,UPS,upsOf,UPGOLD,BOXGOLD,XP,SIZE,P,START,GR,GP,use,tcost,create,kind,unitAt,cityAt,unit,def,hpMax,form,land,has,cap,homeN,cinc,need,income,owner,reach,targets,side,preview,canPromote,promote,onto,canClaim,occupy,move,attack,unlocked,canTrain,train,canRetire,retire,works,work,canWall,wall,upgrade,linked,canTech,research,met,score,gTurn,rank,end,ai,within};
+return{get H(){return H},get NB(){return NB},get DM(){return DM},U,K,SEA,ABIL,ORDER,TRIBE,TECH,LV,PRE,LINE,RAW,SITE,COST,UPS,upsOf,UPGOLD,BOXGOLD,GIFT,XP,SIZE,P,START,GR,GP,use,tcost,create,kind,unitAt,cityAt,unit,def,hpMax,form,land,has,cap,homeN,cinc,need,income,owner,reach,targets,side,preview,canPromote,promote,onto,canClaim,occupy,move,attack,unlocked,canTrain,train,canRetire,retire,works,work,canWall,wall,upgrade,linked,canTech,research,met,score,gTurn,rank,end,ai,within};
 })();
 if(typeof module!=='undefined')module.exports=G;
 </script>
@@ -384,7 +384,7 @@ if(typeof module!=='undefined')module.exports=G;
 const $=id=>document.getElementById(id), W=92, SQ=.68, R=W/Math.sqrt(3), PIT=1.5*R*SQ, SC=3;
 const COL=['#ff8a2b','#d8437a','#3b7ddd','#8e5bd6','#f2c521','#14a89b','#4a5363'], DK=['#cc5f10','#a12857','#2456a6','#623a9e','#b98e08','#0b766d','#2c323e'], INK=c=>c===4?'#2d3340':'#fff', DIF=['練習生','新手','菁英','大師'];
 const KEY='formosa-beasts.v4', REC=KEY+'.rec';
-const VER='1.0'; // 版本號：每次更新網站都要加，並寫進 CHANGELOG.md
+const VER='1.1'; // 版本號：每次更新網站都要加，並寫進 CHANGELOG.md
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}}, store=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 // ---------- 圖 ----------
@@ -573,9 +573,12 @@ function tap(i){if(!S||busy||S.over||S.cur!==S.me)return;if(i<0){sel=pend=null;r
 function strike(){const u=G.unit(S,sel.u),b=G.unitAt(S,pend);if(!u||!b)return;undo=null;act(G.attack(S,u,b))}
 const upNext=()=>{const c=S&&!S.over&&S.cur===S.me&&S.cities.find(c=>c.o===S.me&&c.pick);if(c)upUI(c)};
 async function doWork(i,k,l){const ev=G.work(S,S.me,i,k,l);if(!ev)return;undo=null;await act(ev)}
+const GIFT='<svg class="bx" viewBox="0 0 100 92" aria-label="禮物"><path d="M50 27C34 4 12 10 20 22c5 7 20 6 30 5C66 4 88 10 80 22c-5 7-20 6-30 5Z" fill="#ffc93c" stroke="#c98a10" stroke-width="3" stroke-linejoin="round"/><rect x="14" y="44" width="72" height="44" rx="6" fill="#e8690b"/><rect x="8" y="27" width="84" height="20" rx="6" fill="#ff8a33"/><path d="M42 27h16v61H42Z" fill="#ffc93c"/></svg>';
 async function endTurn(){if(busy||S.over||S.cur!==S.me)return;const t=run;sel=pend=undo=null;busy=true;const hp=new Map(S.units.map(u=>[u.id,u.hp]));G.end(S);
   for(const u of S.units)if(u.o===S.me&&u.hp>hp.get(u.id))pop(u.i,'+'+(u.hp-hp.get(u.id)),'#2c9a4b');sync();hud();
   while(!S.over&&S.cur!==S.me){hud();await wait(calm.matches?0:S.tribes.length>4?70:180);if(t!==run)return;for(const ev of G.ai(S,S.cur)){await play(ev,t);if(t!==run)return}if(!S.over)G.end(S)}
+  // 練習生第 2 回合的禮物：先跳出畫面，再讓上方的金幣數字增加
+  if(!S.over&&S.turn===2&&S.diff===0){sync();flash(`<div class="loot">${GIFT}<div>${coin(68)}<b>+${G.GIFT}</b></div></div>`,1700);await wait(1500);if(t!==run)return}
   busy=false;sync();if(S.over){hud();return overUI()}hud();save();const f=idle()[0];if(f){sel={u:f.id};hud();look(f.i)}upNext()}
 function nextU(){const l=todo();if(!l.length)return;const k=l.findIndex(x=>sel&&(x.u?x.u===sel.u:x.c===sel.c)),x=l[(k+1)%l.length];sel=x.u?{u:x.u}:{c:x.c};pend=null;hud();look(x.i)}
 $('bEnd').onclick=endTurn;$('bNext').onclick=nextU;$('bTech').onclick=()=>{if(!busy){tsel=null;techUI()}};$('bUndo').onclick=()=>{if(!undo||busy)return;const id=sel?.u;S=JSON.parse(undo);undo=null;sel=id?{u:id}:null;pend=null;sync();hud();save()};
@@ -614,6 +617,7 @@ $('help').innerHTML=`<div><button class="x" data-hclose aria-label="關閉">${ic
 <h3>能力</h3><ul>${Object.entries(G.ABIL).map(([a,t])=>`<li>${AB({ab:[a]})}:${t}。</li>`).join('')}</ul>
 <h3>精銳</h3><p>打倒 ${G.XP} 個敵人後可以升為精銳，補滿血，血量上限多 10。守護獸不能升。</p>
 <h3>地形</h3><ul><li>高山：學會登山才能進去，移動花兩倍，看得比較遠。</li><li>淺水要學「水邊與砲手」，深海要學「海洋與提督」。</li><li>道路：在路上移動只花一半。</li></ul>
+<h3>難度</h3><p>四種難度的規則一樣，只差在電腦的強弱。練習生另外會在第 2 回合收到 ${G.GIFT} 金幣的禮物。</p>
 <h3>三個部族</h3><ul>${[0,1,2].map(o=>`<li>${G.TRIBE[o]}:一開始就會${G.TECH[G.START[o]][0]},多一個${G.U[o][[2,5,3][o]].name}。</li>`).join('')}</ul>
 <h3>評價</h3><p>獲勝一顆星。回合評價和擊倒評價拿到 S,各再加一顆。大師難度拿滿三顆星有桂冠。</p><table><thead><tr><th></th><th>S</th><th>A</th><th>B</th><th>C</th></tr></thead><tbody><tr><td>平均每個對手的回合</td><td>10</td><td>11</td><td>12</td><td>13</td></tr><tr><td>擊倒是損失的幾倍</td><td>3</td><td>2</td><td>1</td><td>0.7</td></tr></tbody></table></div>`;
 size();menu();requestAnimationFrame(loop);
